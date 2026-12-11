@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MPI практикумы, 19-нұсқа</title>
+<meta name="claude:search" content="Параллельді бағдарламалау бойынша оқу сайты: MPI практикумының бес модулі (36 тапсырма) және СӨЖ-2 жобасы. Әр тапсырманың шарты, қолданылған MPI функциялары, терминалдағы орындалу нәтижесі және C++ коды, тест жауаптары. Ақ фондағы техникалық монография стилінде, процестер арасындағы хабарлама диаграммасымен.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday study, technical and calm
+   IDEA an architect's monograph of a parallel program: exact drawings, concrete planes
+   PICTURE a space-time diagram of MPI processes: Bcast fans out, work blocks, Reduce fans in to one yellow result
+   COLOUR white, black ink, concrete #d8d8d4 planes, safety yellow #ffe600 on the result only; night #1a1a19
+   TYPE Hanken Grotesk 800/500 + JetBrains Mono for code and console
+   LAYOUT title across the top, diagram full width beneath, module index row; phone stacks title, diagram, index */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#1a1a19);--ink:light-dark(#111111,#ecebe6);--mute:light-dark(#5b5b57,#a9a8a1);--con:light-dark(#d8d8d4,#2c2c2a);--con2:light-dark(#efefec,#232321);--rule:light-dark(#c4c4bf,#3d3d3a);--yel:#ffe600;--term:#141413;--termink:#e6e6e0}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+.band{padding-block:clamp(28px,4vw,64px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2,h3,h4{line-height:1.05;letter-spacing:-.02em;margin:0;text-wrap:balance}
+h1{font-size:clamp(34px,5vw,52px);font-weight:800}
+h2{font-size:clamp(26px,3.2vw,36px);font-weight:800}
+h3{font-size:20px;font-weight:700;margin:34px 0 14px}
+h3 small{font-weight:500;color:var(--mute);font-size:15px;margin-left:6px}
+h4{font-size:19px;font-weight:800}
+p{margin:.5em 0;max-width:70ch}
+.hero{background:var(--con2);padding-bottom:0}
+.hero .top{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px 48px;align-items:end}
+.hero .lead{font-size:17px;color:var(--mute);margin:0}
+.fig{position:relative;height:clamp(260px,32vw,380px);margin-top:28px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.fig text{font:500 14px "Hanken Grotesk",sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--con2);stroke-width:4px}
+.fig .lane{stroke:var(--rule);stroke-width:1}
+.fig .blk{fill:var(--ink)}
+.fig .msg{stroke:var(--ink);stroke-width:1.6;fill:none}
+.fig .ph{fill:var(--con)}
+.idx{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));border-top:2px solid var(--ink);background:var(--bg)}
+.idx a{display:flex;flex-direction:column;gap:6px;padding:14px 14px 16px;text-decoration:none;border-right:1px solid var(--rule);font-weight:500;line-height:1.25;min-height:44px}
+.idx a:last-child{border-right:0}
+.idx a b{font-size:28px;font-weight:800;line-height:1}
+.idx a small{color:var(--mute);font-size:13px;margin-top:auto}
+.idx a:hover,.idx a:focus-visible{background:var(--con2);outline:none}
+.idx a.s b{background:var(--yel);color:#111;padding:0 6px;align-self:flex-start}
+.bar0{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--rule);padding:10px max(5vw,16px)}
+.bar0 .wrap{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.bar0 nav{display:flex;gap:4px;overflow-x:auto;flex:1 1 300px}
+.bar0 nav a{flex:none;text-decoration:none;padding:8px 10px;font-weight:700;font-size:15px;border-radius:4px}
+.bar0 nav a:hover{background:var(--con)}
+.bar0 input{font:16px "Hanken Grotesk",sans-serif;padding:9px 12px;border:1.5px solid var(--ink);background:var(--bg);color:var(--ink);border-radius:4px;width:min(100%,300px)}
+.bar0 input:focus-visible{outline:3px solid var(--yel);outline-offset:1px}
+#cnt{font-size:14px;color:var(--mute);white-space:nowrap}
+.run{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px 48px;border-bottom:1px solid var(--rule)}
+.run ol{margin:8px 0 0;padding-left:22px}
+.run li{margin:4px 0}
+.cmds{display:grid;gap:6px;margin-top:10px}
+.cmds code,code.i{font:14px "JetBrains Mono",monospace;background:var(--con2);padding:2px 6px;border-radius:3px;overflow-wrap:anywhere}
+.cmds div{display:flex;gap:10px;align-items:baseline}
+.cmds span{font-weight:700;white-space:nowrap;width:5.5em;flex:none}
+.mod{border-bottom:1px solid var(--rule)}
+.mod:nth-of-type(even){background:var(--con2)}
+.modhead{display:grid;grid-template-columns:auto minmax(0,1fr);gap:20px;align-items:start;max-width:1240px;margin:0 auto}
+.modhead .no{width:64px;height:64px;display:grid;place-items:center;background:var(--ink);color:var(--bg);font-size:34px;font-weight:800}
+.soj .modhead .no{background:var(--yel);color:#111}
+.modhead p{color:var(--mute);font-size:17px}
+.mod>h3,.mod>.tasks,.mod>details,.soj>.sojgrid,.soj>pre,.soj>details{max-width:1240px;margin-left:auto;margin-right:auto}
+.tasks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.task{background:var(--bg);border:1px solid var(--rule);padding:18px;display:flex;flex-direction:column;gap:10px}
+.mod:nth-of-type(odd) .task{background:var(--con2);border-color:transparent}
+.task header{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.task .k{font:600 14px "JetBrains Mono",monospace;white-space:nowrap;background:var(--con);padding:2px 8px}
+.task p{margin:0;font-size:15.5px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips span{font:13px "JetBrains Mono",monospace;border:1px solid var(--ink);padding:1px 6px}
+pre{margin:0;overflow-x:auto}
+pre.out{background:var(--term);color:var(--termink);padding:12px 14px;font:13px/1.45 "JetBrains Mono",monospace;max-height:340px}
+.soj pre.out{margin-top:18px;max-height:420px}
+details summary{cursor:pointer;font-weight:700;padding:8px 0;min-height:44px;display:flex;align-items:center;gap:8px;list-style:none}
+details summary::-webkit-details-marker{display:none}
+details summary::before{content:"+";font:700 18px "JetBrains Mono",monospace;width:20px}
+details[open] summary::before{content:"–"}
+details summary:focus-visible{outline:3px solid var(--yel)}
+.codewrap{position:relative}
+pre.src{background:var(--bg);border:1px solid var(--rule);padding:12px 14px;font:13px/1.5 "JetBrains Mono",monospace;max-height:520px}
+pre.src i,pre.src b{font-style:normal;font-weight:400}
+pre.src .c{color:var(--mute)}
+pre.src .m{font-weight:600;background:color-mix(in srgb,var(--yel) 45%,transparent)}
+:root[data-theme=dark] pre.src .m{background:none;color:var(--yel)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) pre.src .m{background:none;color:var(--yel)}}
+pre.src .s{color:light-dark(#2b5d2b,#9fcf9f)}
+pre.src .p{color:light-dark(#7a3c00,#e0a86a)}
+.copy{position:absolute;top:8px;right:8px;font:600 13px "Hanken Grotesk",sans-serif;padding:8px 12px;border:1px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer;min-height:36px}
+.copy:hover{background:var(--yel);color:#111}
+.test{margin-top:22px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-weight:700;border-bottom:2px solid var(--ink)}
+td:first-child{white-space:nowrap}
+.sojgrid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:28px 48px;margin-top:10px}
+.soj td,.soj th{text-align:right}.soj td:first-child,.soj th:first-child{text-align:left}
+.soj td{font-variant-numeric:tabular-nums}
+.note{color:var(--mute);font-size:14px}
+.bars{display:grid;gap:10px;margin:14px 0 18px}
+.bar{display:grid;grid-template-columns:4.5em minmax(0,1fr) 5.5em;gap:10px;align-items:center}
+.bl,.bv{font:600 14px "JetBrains Mono",monospace;white-space:nowrap}
+.track{position:relative;height:26px;background:var(--con2);border:1px solid var(--rule)}
+.soj .track{background:var(--bg)}
+.ideal{position:absolute;inset:0 auto 0 0;background:var(--con)}
+.real{position:absolute;inset:5px auto 5px 0;background:var(--ink)}
+.bar:last-child .real{background:var(--ink);box-shadow:inset -6px 0 0 var(--yel)}
+.steps{padding-left:22px;margin:8px 0}
+.steps li{margin:6px 0}
+.qagrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 36px}
+.qa h4{font-size:16px;margin-top:8px}
+.qa p{font-size:15px;margin:.3em 0}
+.hide{display:none!important}
+.solver{background:var(--ink);color:var(--bg)}
+.solver .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:24px 40px}
+.solver h2{color:var(--bg)}
+.solver .note{color:color-mix(in srgb,var(--bg) 65%,var(--ink))}
+.ctl{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin:14px 0}
+.ctl label{display:flex;flex-direction:column;gap:4px;font-size:14px;font-weight:700}
+.ctl select,.ctl input,.procs input{font:16px "JetBrains Mono",monospace;padding:9px 10px;border:1.5px solid var(--bg);background:var(--ink);color:var(--bg);border-radius:4px;min-height:44px}
+.ctl input{width:5.5em}
+.btn{font:700 15px "Hanken Grotesk",sans-serif;padding:10px 16px;min-height:44px;border:1.5px solid var(--bg);background:transparent;color:var(--bg);cursor:pointer;border-radius:4px}
+.btn.go{background:var(--yel);color:#111;border-color:var(--yel)}
+.btn:focus-visible,.ctl select:focus-visible,.ctl input:focus-visible,.procs input:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+#stmt{font-size:15.5px;margin:6px 0 12px}
+.procs{display:grid;gap:8px}
+.procs div{display:grid;grid-template-columns:3.2em minmax(0,1fr);gap:4px 10px;align-items:center}
+.procs b{font:600 15px "JetBrains Mono",monospace}
+.procs input{width:100%}
+.procs input:disabled{opacity:.45}
+.procs small{grid-column:2;font-size:13px;color:color-mix(in srgb,var(--bg) 65%,var(--ink))}
+#sout{background:var(--term);color:var(--termink);border:1px solid #3a3a37;padding:12px 14px;font:13px/1.45 "JetBrains Mono",monospace;min-height:260px;max-height:640px;white-space:pre}
+#sout .er{color:#ff8f7a}
+#sout .ok{color:var(--yel)}
+.task .solve{margin-left:auto;font:700 13px "Hanken Grotesk",sans-serif;padding:6px 10px;min-height:32px;border:1px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer}
+.task .solve:hover{background:var(--yel);color:#111}
+.task header{flex-wrap:wrap}
+@media(max-width:820px){.solver .wrap{grid-template-columns:minmax(0,1fr)}}
+footer{background:var(--ink);color:var(--bg);border-top:1px solid #444}
+footer p{max-width:none;margin:.2em 0;font-size:15px}
+@media(max-width:900px){.idx{grid-template-columns:repeat(3,minmax(0,1fr))}.idx a:nth-child(3){border-right:0}.idx a:nth-child(-n+3){border-bottom:1px solid var(--rule)}.tasks,.qagrid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:720px){.hero .top,.run,.sojgrid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.idx{grid-template-columns:repeat(2,minmax(0,1fr))}.idx a{border-right:1px solid var(--rule)!important;border-bottom:1px solid var(--rule)}.idx a:nth-child(even){border-right:0!important}.modhead{grid-template-columns:minmax(0,1fr)}.modhead .no{width:48px;height:48px;font-size:26px}table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--rule)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:2px 0;white-space:normal;text-align:right}.stack td::before{content:attr(data-l);font-weight:700;text-align:left}.bar{grid-template-columns:3.8em minmax(0,1fr) 4.8em}}
+</style>
+</head>
+<body>
+<header class="band hero">
+<div class="wrap">
+<div class="top">
+<h1>MPI технологиясымен параллельді бағдарламалау</h1>
+<p class="lead">Абрамянның MPI практикумы, 19-нұсқа: бес модульдің 36 тапсырмасы және СӨЖ-2 жобасы. Әр тапсырмада шарты, MPI функциялары, нақты іске қосу нәтижесі және C++ коды берілген.</p>
+</div>
+<div class="fig" id="fig"><svg id="sv" role="img" aria-label="Процестер диаграммасы: 0-процесс деректерді таратады, әр процесс өз бөлігін есептейді, MPI_Reduce нәтижелерді 0-процеске жинайды"></svg></div>
+</div>
+<nav class="idx wrap" aria-label="Бөлімдер">
+<a href="#soj2" class="s"><b>С</b> СӨЖ-2. Массив қосындысы<small>2 бағдарлама</small></a>
+{{NAV}}
+</nav>
+</header>
+
+<div class="bar0"><div class="wrap">
+<nav aria-label="Жылдам өту"><a href="#solve">Шешу</a><a href="#run">Іске қосу</a><a href="#soj2">СӨЖ-2</a><a href="#m1">Модуль 1</a><a href="#m2">Модуль 2</a><a href="#m3">Модуль 3</a><a href="#m4">Модуль 4</a><a href="#m5">Модуль 5</a></nav>
+<input id="q" type="search" placeholder="Іздеу: 76, Scatter, Cart_sub…" aria-label="Тапсырманы немесе функцияны іздеу">
+<span id="cnt"></span>
+</div></div>
+
+<section class="band solver" id="solve"><div class="wrap">
+<div>
+<h2>Тапсырманы шешу</h2>
+<p class="note">Тапсырманы таңдап, процестер санын K және әр процестің деректерін енгізіңіз (сандар бос орын арқылы, бөлшек сан 2.5 немесе 2,5). Бұл бөлім бағдарламалардың алгоритмін браузерде қайталайды, нәтиже терминалдағыдай шығады. Нақты MPI іске қосу VS Code-та орындалады.</p>
+<div class="ctl">
+<label for="stask">Тапсырма<select id="stask">{{OPTS}}</select></label>
+<label for="sk">K<input id="sk" type="number" min="1" max="12" step="1" inputmode="numeric"></label>
+<button class="btn" id="ssample" type="button">Мысал деректер</button>
+<button class="btn" id="sclear" type="button">Тазалау</button>
+</div>
+<p id="stmt"></p>
+<div class="procs" id="sprocs"></div>
+<div class="ctl"><button class="btn go" id="srun" type="button">Шешу</button></div>
+</div>
+<div><pre id="sout" aria-live="polite"></pre></div>
+</div></section>
+
+<section class="band run" id="run">
+<div><h2>VS Code-та іске қосу</h2>
+<ol>
+<li>File → Open Folder → <code class="i">Desktop\PT_MPI_V19</code>.</li>
+<li>Тапсырма файлын ашу, мысалы <code class="i">module4\MPIBegin76.cpp</code>.</li>
+<li>Terminal → Run Task → «MPI: компиляциялау және іске қосу».</li>
+<li>Процестер санын K енгізу, содан кейін терминалдағы сұрақтарға сандарды Enter арқылы беру.</li>
+</ol>
+<p class="note">Құралдар: g++ (WinLibs MinGW-w64), Microsoft MPI 10.1, C++17. Деректерді 0-процесс пернетақтадан сұрап, басқа процестерге таратады (common/pt.h).</p></div>
+<div><h2>Бір командамен барлығын</h2>
+<p>Модульдің барлық тапсырмаларын дайын деректермен көрсету (терминал Ctrl+`):</p>
+<div class="cmds">
+<div><span>Модуль 1–5</span><code>powershell -ExecutionPolicy Bypass -File .\run_module1.ps1</code></div>
+<div><span>Бір тапсырма</span><code>powershell -ExecutionPolicy Bypass -File .\run_module4.ps1 MPIBegin76</code></div>
+<div><span>СӨЖ-2</span><code>mpiexec -n 4 mpi_sum.exe</code></div>
+</div>
+<p class="note">Санды ауыстырыңыз: run_module2.ps1 … run_module5.ps1. Шарт: 88 → K = 6, 9, 12; 92 және 97 → K = 8, 12; 98 → K = 5, 7, 9.</p></div>
+</section>
+
+{{BODY}}
+
+<footer class="band"><div class="wrap">
+<p><b>MPI практикумы, 19-нұсқа.</b> Жоба бумалары: Desktop\PT_MPI_V19 (1–5 модуль), Desktop\SOJ2_MPI (СӨЖ-2).</p>
+<p>Есептер: «Модуль 1…5 есеп - MPI практикум (19-нұсқа).docx», «СӨЖ2 есеп - MPI параллельді бағдарламалау.docx».</p>
+</div></footer>
+
+<script>
+new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true});
+{
+const s=document.getElementById('sv'),box=document.getElementById('fig');
+const draw=()=>{
+  const W=box.clientWidth,H=box.clientHeight,narrow=W<560;
+  const K=narrow?4:6,L=narrow?44:64,R=narrow?70:120,T=34,B=18;
+  const lh=(H-T-B)/K,y=i=>T+lh*i+lh/2;
+  const x0=L,x1=L+(W-L-R)*0.18,x2=L+(W-L-R)*0.30,x3=L+(W-L-R)*0.80,x4=W-R+10;
+  const work=[0.92,0.78,1,0.85,0.7,0.95];
+  let g='';
+  g+=`<rect class="ph" x="${x0}" y="${T-8}" width="${x1-x0}" height="${H-T-B+8}" opacity=".55"/>`;
+  g+=`<rect class="ph" x="${x3}" y="${T-8}" width="${x4-x3-12}" height="${H-T-B+8}" opacity=".55"/>`;
+  g+=`<text x="${x0+6}" y="${T-14}">MPI_Bcast · Send</text>`;
+  g+=`<text x="${x2}" y="${T-14}">${narrow?'есептеу':'әр процесс өз бөлігін есептейді'}</text>`;
+  g+=`<text x="${x3+4}" y="${T-14}">MPI_Reduce</text>`;
+  for(let i=0;i<K;i++){
+    g+=`<line class="lane" x1="${L}" x2="${W-R}" y1="${y(i)}" y2="${y(i)}"/>`;
+    g+=`<text x="4" y="${y(i)+5}">P${i}</text>`;
+    if(i>0)g+=`<path class="msg" d="M${x0+8} ${y(0)} C ${x0+(x1-x0)*0.5} ${y(0)}, ${x1-(x1-x0)*0.4} ${y(i)}, ${x1} ${y(i)}" marker-end="url(#ar)"/>`;
+    const w=(x3-x2-16)*work[i];
+    g+=`<rect class="blk" x="${x2}" y="${y(i)-Math.min(9,lh*0.22)}" width="${w}" height="${Math.min(18,lh*0.44)}"/>`;
+    if(i>0)g+=`<path class="msg" d="M${x2+w} ${y(i)} C ${x3+20} ${y(i)}, ${x4-60} ${y(0)}, ${x4-14} ${y(0)}" marker-end="url(#ar)"/>`;
+  }
+  const rw=narrow?62:104;
+  g+=`<rect x="${x4-10}" y="${y(0)-17}" width="${rw}" height="34" fill="#ffe600"/>`;
+  g+=`<text x="${x4-2}" y="${y(0)+5}" style="fill:#111;stroke:none;font-weight:800">${narrow?'Σ':'Σ = 500500'}</text>`;
+  s.innerHTML=`<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs><g style="color:var(--ink)">${g}</g>`;
+};
+const ro=new ResizeObserver(draw);ro.observe(box);
+
+const q=document.getElementById('q'),cnt=document.getElementById('cnt'),tasks=[...document.querySelectorAll('.task')];
+const filter=()=>{
+  const v=q.value.trim().toLowerCase();let n=0;
+  for(const t of tasks){const ok=!v||t.dataset.s.includes(v)||t.id==='t'+v;t.classList.toggle('hide',!ok);if(ok)n++}
+  for(const h of document.querySelectorAll('.mod>h3')){const g=h.nextElementSibling;h.classList.toggle('hide',!!v&&!g.querySelector('.task:not(.hide)'))}
+  cnt.textContent=v?n+' тапсырма':tasks.length+' тапсырма';
+};
+q.addEventListener('input',filter);filter();
+
+document.addEventListener('click',async e=>{
+  const b=e.target.closest('.copy');if(!b)return;
+  const code=b.parentElement.querySelector('code').innerText;
+  try{await navigator.clipboard.writeText(code);b.textContent='Көшірілді'}catch(_){b.textContent='Көшіру мүмкін емес'}
+  setTimeout(()=>b.textContent='Көшіру',1600);
+});
+}
+</script>
+<script>
+{
+const SAMPLES={{SAMPLES}};
+const I=x=>String(x),Dd=x=>(Math.round(x*100)/100).toFixed(2);
+const sum=a=>a.reduce((x,y)=>x+y,0);
+// rd(r,K,g,p0,ctx) – процестің деректерін оқу; hint(r,K) – кеңес; ok(K) – K шарты; done(K,ctx) – жалпы тексеру; solve(K,D) – нәтиже
+const T={
+4:{hint:(r)=>r==0?'енгізілмейді':r%2==0?'бүтін сан':'нақты сан',rd:(r,K,g)=>r==0?null:r%2==0?{t:'i',a:g.i('бүтін сан')}:{t:'d',a:g.d('нақты сан')},solve:(K,D)=>D.map((d,r)=>r==0?null:[d.t=='i'?I(2*d.a):Dd(2*d.a)])},
+5:{hint:()=>'N, содан кейін N сан',rd:(r,K,g)=>{const n=g.i('N (сандар саны)',1,10);const a=[];for(let i=1;i<=n;i++)a.push(g.d('сан №'+i));return a},solve:(K,D)=>D.map((a,r)=>[Dd(r%2==0?sum(a):sum(a)/a.length)])},
+7:{min:2,hint:r=>r==0?'енгізілмейді':'бүтін сан',rd:(r,K,g)=>r==0?null:g.i('бүтін сан'),solve:(K,D)=>D.map((d,r)=>r==0?D.slice(1).map(I):null)},
+11:{min:2,hint:(r,K)=>r==0?(K-1)+' нақты сан':'енгізілмейді',rd:(r,K,g)=>{if(r)return null;const a=[];for(let i=1;i<K;i++)a.push(g.d(i+'-процеске сан'));return a},solve:(K,D)=>D.map((d,r)=>r==0?null:[Dd(D[0][r-1])])},
+15:{min:2,hint:r=>r==0?'енгізілмейді':'N (тек бір процесте N > 0), содан кейін N сан',rd:(r,K,g,p0,c)=>{if(!r)return null;const n=g.i('N',0,10,v=>!(v>0&&c.pos),'N > 0 тек бір процесте болуы керек');if(n>0)c.pos=r;const a=[];for(let i=1;i<=n;i++)a.push(g.d('сан №'+i));return a},done:(K,c)=>c.pos?'':'Бір процесте N > 0 болуы керек',solve:(K,D,c)=>D.map((d,r)=>r==0?[...D[c.pos].map(Dd),'|','ранг:',I(c.pos)]:null)},
+20:{min:2,hint:()=>'2 бүтін сан',rd:(r,K,g)=>[g.i('алдыңғыға (1-сан)'),g.i('келесіге (2-сан)')],solve:(K,D)=>D.map((d,r)=>[I(D[(r-1+K)%K][1]),I(D[(r+1)%K][0])])},
+21:{hint:(r,K)=>'A (нақты), N (0..'+(K-1)+', қайталанбайды)',rd:(r,K,g,p0,c)=>{c.s=c.s||new Set();const a=g.d('A');const n=g.i('N (қабылдаушы процесс)',0,K-1,v=>!c.s.has(v),'Бұл N бұрын енгізілген');c.s.add(n);return{a,n}},solve:(K,D)=>{const o=Array(K).fill(null);D.forEach((d,r)=>o[d.n]=[Dd(d.a),I(r)]);return o}},
+25:{hint:()=>'нақты сан',rd:(r,K,g)=>g.d('нақты сан'),solve:(K,D)=>D.map((d,r)=>[Dd(D[K-1-r])])},
+26:{min:2,hint:(r,K)=>r==0?'енгізілмейді':'A (нақты), N (1..'+(K-1)+', қайталанбайды)',rd:(r,K,g,p0,c)=>{if(!r)return null;c.s=c.s||new Set();const a=g.d('A');const n=g.i('N (реттік нөмір)',1,K-1,v=>!c.s.has(v),'Бұл N бұрын енгізілген');c.s.add(n);return{a,n}},solve:(K,D)=>D.map((d,r)=>r==0?D.slice(1).sort((x,y)=>x.n-y.n).map(x=>Dd(x.a)):null)},
+29:{min:2,hint:r=>r==0?'енгізілмейді':'T (0 бүтін / 1 нақты), N, содан кейін N сан',rd:(r,K,g)=>{if(!r)return null;const t=g.i('T (0 — бүтін, 1 — нақты)',0,1);const n=g.i('N',1,10);const a=[];for(let i=1;i<=n;i++)a.push(t?g.d('сан №'+i):g.i('сан №'+i));return{t,a}},solve:(K,D)=>D.map((d,r)=>r==0?D.slice(1).flatMap(x=>x.a.map(v=>x.t?Dd(v):I(v))):null)},
+49:{hint:(r,K)=>(K+5)+' нақты сан',rd:(r,K,g)=>g.nd(K+5),solve:(K,D)=>D.map((d,r)=>r?null:D[0].map((_,i)=>Dd(Math.min(...D.map(a=>a[i])))))},
+50:{hint:(r,K)=>(K+5)+' бүтін сан',rd:(r,K,g)=>g.ni(K+5),solve:(K,D)=>{if(true){const n=K+5,mx=[],rk=[];for(let i=0;i<n;i++){let b=0;for(let p=1;p<K;p++)if(D[p][i]>D[b][i])b=p;mx.push(I(D[b][i]));rk.push(I(b))}return D.map((d,r)=>r?null:[...mx,'|',...rk])}}},
+54:{hint:(r,K)=>(2*K)+' нақты сан',rd:(r,K,g)=>g.nd(2*K),solve:(K,D)=>{const m=D[0].map((_,i)=>Math.max(...D.map(a=>a[i])));return D.map((d,r)=>[Dd(m[2*r]),Dd(m[2*r+1])])}},
+57:{hint:(r,K)=>(K+5)+' бүтін сан',rd:(r,K,g)=>g.ni(K+5),solve:(K,D)=>D.map((d,r)=>d.map((_,i)=>I(Math.max(...D.slice(0,r+1).map(a=>a[i])))))},
+60:{min:2,hint:r=>r?'3 бүтін сан':'енгізілмейді',rd:(r,K,g)=>r?g.ni(3):null,solve:(K,D)=>D.map((d,r)=>r?null:D.slice(1).flat().map(I))},
+63:{min:2,hint:r=>r?'нақты, бүтін, бүтін':'енгізілмейді',rd:(r,K,g)=>r?[g.d('нақты сан'),g.i('1-бүтін сан'),g.i('2-бүтін сан')]:null,solve:(K,D)=>D.map((d,r)=>r?null:D.slice(1).flatMap(x=>[Dd(x[0]),I(x[1]),I(x[2])]))},
+65:{min:2,hint:r=>r?r+' үштік: бүтін, бүтін, нақты':'енгізілмейді',rd:(r,K,g)=>{const a=[];for(let t=1;t<=r;t++)a.push([g.i(t+'-үштік, 1-бүтін'),g.i(t+'-үштік, 2-бүтін'),g.d(t+'-үштік, нақты')]);return a},solve:(K,D)=>D.map((d,r)=>r?null:D.slice(1).flat().flatMap(x=>[I(x[0]),I(x[1]),Dd(x[2])]))},
+66:{min:2,hint:(r,K)=>r?'енгізілмейді':K+' бүтін, содан кейін '+K+' нақты сан',rd:(r,K,g)=>r?null:[g.ni(K),g.nd(K)],solve:(K,D)=>D.map((d,r)=>r?[...D[0][0].map(I),...D[0][1].map(Dd)]:null)},
+70:{min:2,hint:r=>r?'1 нақты, содан кейін '+r+' бүтін':'енгізілмейді',rd:(r,K,g)=>r?[g.d('нақты сан'),g.ni(r)]:null,solve:(K,D)=>D.map((d,r)=>r?null:D.slice(1).flatMap((x,i)=>[Dd(x[0]),...x[1].map(I),...(i<K-2?['|']:[])]))},
+32:{hint:()=>'нақты сан',rd:(r,K,g)=>g.d('нақты сан'),solve:(K,D)=>D.map((d,r)=>r?null:D.map(Dd))},
+35:{hint:(r,K)=>r?'енгізілмейді':K+' нақты сан',rd:(r,K,g)=>r?null:g.nd(K),solve:(K,D)=>D.map((d,r)=>[Dd(D[0][r])])},
+39:{hint:(r,K)=>r?'енгізілмейді':(K+2)+' нақты сан',rd:(r,K,g)=>r?null:g.nd(K+2),solve:(K,D)=>D.map((d,r)=>D[0].slice(r,r+3).map(Dd))},
+41:{hint:()=>'4 бүтін сан',rd:(r,K,g)=>g.ni(4),solve:(K,D)=>D.map(()=>D.flat().map(I))},
+43:{hint:(r,K)=>K+' нақты сан',rd:(r,K,g)=>g.nd(K),solve:(K,D)=>D.map((d,j)=>D.map(a=>Dd(a[j])))},
+47:{hint:(r,K)=>(K+1)+' нақты сан',rd:(r,K,g)=>g.nd(K+1),solve:(K,D)=>D.map((d,j)=>D.flatMap(a=>[Dd(a[K-1-j]),Dd(a[K-j])]))},
+71:{hint:(r,K)=>r?'енгізілмейді':Math.ceil(K/2)+' бүтін сан (жұп процестер саны)',rd:(r,K,g)=>r?null:g.ni(Math.ceil(K/2)),solve:(K,D)=>D.map((d,r)=>r%2?null:[I(D[0][r/2])])},
+74:{hint:r=>r%2?'енгізілмейді':'3 нақты сан',rd:(r,K,g)=>r%2?null:g.nd(3),solve:(K,D)=>{const e=D.filter((d,r)=>r%2==0);return D.map((d,r)=>r?null:[0,1,2].map(i=>Dd(Math.min(...e.map(a=>a[i])))))}},
+76:{min:2,hint:(r,K)=>r?'N (0 немесе 1)':'K (1..'+(K-1)+'), содан кейін K нақты сан',rd:(r,K,g,p0,c)=>{if(!r){const k=g.i('K (N = 1 процестер саны)',1,K-1);c.k=k;c.ones=0;return{k,a:g.nd(k)}}const n=g.i('N (0 немесе 1)',0,1);c.ones+=n;return n},done:(K,c)=>c.ones==c.k?'':'N = 1 болатын процестер саны дәл K = '+c.k+' болуы керек (қазір '+c.ones+')',solve:(K,D)=>{let j=0;return D.map((d,r)=>r&&d==1?[Dd(D[0].a[j++])]:null)}},
+79:{hint:()=>'N (0/1); N = 1 болса, A (нақты)',rd:(r,K,g,p0,c)=>{const n=g.i('N (0 немесе 1)',0,1);c.ones=(c.ones||0)+n;return n?{n,a:g.d('A (нақты сан)')}:{n}},done:(K,c)=>c.ones?'':'Кемінде бір процесте N = 1 болуы керек',solve:(K,D)=>{const a=D.filter(d=>d.n).map(d=>Dd(d.a));return D.map(d=>d.n?a:null)}},
+81:{hint:()=>'N (0/1); N = 1 болса, A (нақты)',rd:(r,K,g,p0,c)=>{const n=g.i('N (0 немесе 1)',0,1);c.ones=(c.ones||0)+n;return n?{n,a:g.d('A (нақты сан)')}:{n}},done:(K,c)=>c.ones?'':'Кемінде бір процесте N = 1 болуы керек',solve:(K,D)=>{const s=sum(D.filter(d=>d.n).map(d=>d.a));return D.map(d=>d.n?[Dd(s)]:null)}},
+83:{min:2,hint:(r,K)=>r?'енгізілмейді':'N (> 1, '+K+' саны N-ге бөлінеді)',rd:(r,K,g)=>r?null:g.i('N (> 1, K-ның бөлгіші)',2,K,v=>K%v==0,'K = '+K+' саны N-ге бөлінуі керек'),solve:(K,D)=>{const c=K/D[0];return D.map((d,r)=>[I(Math.floor(r/c)),I(r%c)])}},
+88:{ok:K=>K>=6&&K%3==0?'':'Процестер саны 3-ке еселі болуы керек (6, 9, 12).',hint:(r,K)=>r<3?(K/3)+' бүтін сан':'енгізілмейді',rd:(r,K,g)=>r<3?g.ni(K/3):null,solve:(K,D)=>D.map((d,r)=>[I(D[r%3][Math.floor(r/3)])])},
+92:{ok:K=>K==8||K==12?'':'Процестер саны 8 немесе 12 болуы керек.',hint:()=>'нақты сан',rd:(r,K,g)=>g.d('нақты сан'),solve:(K,D)=>{const Z=K/4;return D.map((d,r)=>[Dd(sum(D.filter((x,i)=>i%Z==r%Z)))])}},
+93:{hint:(r,K)=>(r?'':'M, N (M·N ≤ '+K+'), ')+'X, Y (тек M·N-ге дейінгі процестерде)',rd:(r,K,g,p0,c)=>{const o={};if(!r){o.m=c.m=g.i('M',1,K);o.n=c.n=g.i('N',1,K,v=>c.m*v<=K,'M*N процестер санынан ('+K+') аспауы керек')}if(r<c.m*c.n){o.x=g.i('X');o.y=g.i('Y')}return o},solve:(K,D)=>{const M=D[0].m,N=D[0].n;return D.map((d,r)=>r<M*N?[I(d.y<0||d.y>=N?-1:(((d.x%M)+M)%M)*N+d.y)]:null)}},
+97:{ok:K=>K==8||K==12?'':'Процестер саны 8 немесе 12 болуы керек.',hint:()=>'нақты сан',rd:(r,K,g)=>g.d('нақты сан'),solve:(K,D)=>{const Z=K/4;return D.map((d,r)=>{const z=r%Z;return[Dd(D[r-z+(z-1+Z)%Z])]})}},
+98:{ok:K=>[5,7,9].includes(K)?'':'Процестер саны 5, 7 немесе 9 болуы керек.',hint:()=>'бүтін сан A',rd:(r,K,g)=>g.i('A (бүтін сан)'),solve:(K,D)=>D.map((d,r)=>{let nb=r==0?D.map((_,i)=>i).filter(i=>i%2==1&&i<K-1):r%2?[0,r+1]:[r-1];return nb.sort((a,b)=>a-b).map(i=>I(D[i]))})},
+};
+const $=id=>document.getElementById(id);
+const sel=$('stask'),kin=$('sk'),box=$('sprocs'),out=$('sout'),stmt=$('stmt');
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const cur=()=>+sel.value;
+const rows=(keep)=>{
+  const n=cur(),t=T[n],K=Math.max(1,Math.min(12,parseInt(kin.value)||1));
+  const old=[...box.querySelectorAll('input')].map(i=>i.value);
+  box.innerHTML=Array.from({length:K},(_,r)=>{const h=t.hint(r,K);const dis=h=='енгізілмейді';return `<div><b>P${r}</b><input id="sp${r}" type="text" inputmode="decimal" autocomplete="off" placeholder="${esc(h)}" ${dis?'disabled':''} value="${keep&&!dis&&old[r]!==undefined?esc(old[r]):''}" aria-label="Процесс ${r}: ${esc(h)}"><small>${esc(h)}</small></div>`}).join('');
+};
+const sample=()=>{const s=SAMPLES[cur()];kin.value=s.k;rows(false);s.rows.forEach((v,r)=>{const e=$('sp'+r);if(e&&!e.disabled)e.value=v})};
+const pick=n=>{sel.value=n;const art=document.getElementById('t'+n);stmt.textContent=art?art.querySelector('p').textContent:'';sample();out.textContent='«Шешу» батырмасын басыңыз.';try{localStorage.setItem('mpi-solve',n)}catch(_){}};
+const run=()=>{
+  const n=cur(),t=T[n],K=parseInt(kin.value);
+  let log=`> mpiexec -n ${K} MPIBegin${n}.exe\n`;
+  const fail=m=>{out.innerHTML=esc(log)+`<span class="er">${esc(m)}</span>`};
+  if(!(K>=1&&K<=12))return fail('K 1..12 аралығында болуы керек.');
+  if(t.min&&K<t.min)return fail(`Бұл тапсырма үшін кемінде ${t.min} процесс керек.`);
+  const okm=t.ok?t.ok(K):'';if(okm)return fail(okm);
+  if(box.children.length!=K)rows(true);
+  log+='ДЕРЕКТЕРДІ ЕНГІЗУ:\n';
+  const ctx={},D=[];
+  try{
+    for(let r=0;r<K;r++){
+      const e=$('sp'+r);const toks=(e&&!e.disabled?e.value:'').trim().split(/\s+/).filter(Boolean);let p=0;
+      const take=(lab)=>{if(p>=toks.length)throw new Error(`Процесс ${r}: «${lab}» мәні жетіспейді.`);return toks[p++].replace(',','.')};
+      const g={
+        i:(lab,lo=-2147483648,hi=2147483647,ok,err)=>{const s=take(lab);if(!/^[-+]?\d+$/.test(s))throw new Error(`Процесс ${r} | ${lab}: «${s}» — бүтін сан енгізіңіз.`);const v=parseInt(s,10);if(v<lo||v>hi)throw new Error(`Процесс ${r} | ${lab}: сан ${lo} .. ${hi} аралығында болуы керек.`);if(ok&&!ok(v))throw new Error(`Процесс ${r} | ${lab}: ${err}`);log+=`  Процесс ${r} | ${lab}: ${s}\n`;return v},
+        d:(lab)=>{const s=take(lab);const v=Number(s);if(s===''||!isFinite(v))throw new Error(`Процесс ${r} | ${lab}: «${s}» — сан енгізіңіз.`);log+=`  Процесс ${r} | ${lab}: ${s}\n`;return v},
+      };
+      g.ni=c=>Array.from({length:c},(_,i)=>g.i((i+1)+'-бүтін сан'));
+      g.nd=c=>Array.from({length:c},(_,i)=>g.d((i+1)+'-сан'));
+      D.push(t.rd(r,K,g,D[0],ctx));
+      if(p<toks.length)throw new Error(`Процесс ${r}: артық мәндер бар (${toks.slice(p).join(' ')}).`);
+    }
+    const dm=t.done?t.done(K,ctx):'';if(dm)throw new Error(dm);
+  }catch(ex){return fail(ex.message)}
+  const res=t.solve(K,D,ctx);
+  log+='--------------------------------------------------------------\nНӘТИЖЕ:\n';
+  const body=res.map((o,r)=>`  Процесс ${r}: ${o&&o.length?o.map(x=>/^[-\d]/.test(x)?x+'  ':x+' ').join(''):'(ештеңе шығарылмайды)'}`).join('\n');
+  out.innerHTML=esc(log)+`<span class="ok">${esc(body)}</span>\n==============================================================`;
+};
+sel.addEventListener('change',()=>pick(cur()));
+kin.addEventListener('change',()=>rows(true));
+$('ssample').addEventListener('click',sample);
+$('sclear').addEventListener('click',()=>{for(const e of box.querySelectorAll('input'))e.value='';out.textContent=''});
+$('srun').addEventListener('click',run);
+box.addEventListener('keydown',e=>{if(e.key=='Enter')run()});
+document.addEventListener('click',e=>{const b=e.target.closest('.solve');if(!b)return;pick(+b.dataset.n);document.getElementById('solve').scrollIntoView();});
+let start=83;try{const v=+localStorage.getItem('mpi-solve');if(T[v])start=v}catch(_){}
+pick(start);run();
+}
+</script>
+</body>
+</html>
