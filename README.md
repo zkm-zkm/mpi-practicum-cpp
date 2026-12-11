@@ -2,6 +2,8 @@
 
 [English](#english) · [Русский](#русский) · [Қазақша](#қазақша)
 
+🌐 **Documentation site:** https://zkm-zkm.github.io/mpi-practicum-cpp/
+
 **Stack:** C++17 · MPI (Microsoft MPI) · g++ (MinGW-w64) · PowerShell · Python
 
 36 parallel programming tasks solved with MPI, organised into 5 modules — from basic process communication to collective operations, communicators and virtual topologies.
